@@ -1,9 +1,14 @@
+
 name: Build PocketTube Lite APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -20,18 +25,28 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: android-actions/setup-android@v4
         with:
-          gradle-version: '8.7'
+          packages: platform-tools
 
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Install Android SDK 35
+        run: |
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Download Gradle 8.7
+        run: |
+          curl -fL --retry 3 \
+            https://services.gradle.org/distributions/gradle-8.7-bin.zip \
+            -o gradle.zip
+          unzip -q gradle.zip
+          echo "$GITHUB_WORKSPACE/gradle-8.7/bin" >> "$GITHUB_PATH"
+
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PocketTubeLite-APK
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
