@@ -18,6 +18,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Extract app logo
+        run: unzip -o PocketTubeLite_logo_resources.zip -d .
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
